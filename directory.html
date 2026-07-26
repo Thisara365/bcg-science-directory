@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Student Directory - Bandaranayake College</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap');
+
+  :root{
+    --bg-deep:#05070C;
+    --glass-bg:rgba(255,255,255,0.05);
+    --glass-bg-strong:rgba(255,255,255,0.09);
+    --glass-border:rgba(255,255,255,0.12);
+    --crimson:#E11D48;
+    --crimson-soft:rgba(225,29,72,0.16);
+    --gold:#EAB308;
+    --text-primary:#F5F6F8;
+    --text-secondary:#9CA7B8;
+    --text-muted:#657085;
+    --border:rgba(255,255,255,0.1);
+    --input-bg:rgba(255,255,255,0.06);
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{ font-family:'Inter',sans-serif; background:var(--bg-deep); color:var(--text-primary); min-height:100vh; }
+  a{color:inherit; text-decoration:none;}
+
+  body::before{
+    content:''; position:fixed; inset:0; z-index:-1;
+    background:
+      radial-gradient(ellipse 900px 500px at 90% -10%, rgba(225,29,72,0.16), transparent 60%),
+      radial-gradient(ellipse 700px 500px at 0% 20%, rgba(234,179,8,0.08), transparent 60%),
+      var(--bg-deep);
+  }
+
+  nav.navbar{
+    position:fixed; top:0; left:0; right:0; z-index:100;
+    display:flex; align-items:center; justify-content:space-between;
+    padding:16px 32px; background:rgba(5,7,12,0.55);
+    backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px);
+    border-bottom:1px solid var(--border);
+  }
+  .nav-brand{display:flex; align-items:center; gap:10px;}
+  .nav-logo{
+    width:36px; height:36px; border-radius:10px;
+    background:linear-gradient(135deg, var(--crimson) 0%, var(--gold) 100%);
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:14px; color:#0B0F19;
+  }
+  .nav-brand-text{font-family:'Space Grotesk',sans-serif; font-weight:600; font-size:15px;}
+  .nav-brand-text span{display:block; font-family:'Inter',sans-serif; font-weight:400; font-size:11px; color:var(--text-muted);}
+  .nav-links{display:flex; gap:6px; align-items:center;}
+  .nav-links a{padding:9px 16px; border-radius:9px; font-size:14px; font-weight:500; color:var(--text-secondary); transition:background 0.15s, color 0.15s;}
+  .nav-links a:hover{background:var(--glass-bg); color:var(--text-primary);}
+  .nav-links a.active{background:var(--crimson-soft); color:#FCA5B7;}
+  .hamburger{display:none; flex-direction:column; gap:4px; background:none; border:none; cursor:pointer; padding:8px;}
+  .hamburger span{width:22px; height:2px; background:var(--text-primary); border-radius:2px;}
+  .mobile-menu{
+    display:none; position:fixed; top:64px; left:0; right:0; z-index:99;
+    background:rgba(8,10,18,0.92); backdrop-filter:blur(18px);
+    border-bottom:1px solid var(--border); padding:12px 20px 20px; flex-direction:column; gap:4px;
+  }
+  .mobile-menu.open{display:flex;}
+  .mobile-menu a{padding:12px 14px; border-radius:9px; font-size:15px; color:var(--text-secondary);}
+  .mobile-menu a.active{background:var(--crimson-soft); color:#FCA5B7;}
+  @media (max-width:820px){ .nav-links{display:none;} .hamburger{display:flex;} }
+
+  .app{max-width:1120px; margin:0 auto; padding:100px 32px 60px;}
+
+  .page-head{margin-bottom:22px;}
+  .page-head .eyebrow{font-family:'IBM Plex Mono',monospace; font-size:12px; color:var(--gold); letter-spacing:0.1em; text-transform:uppercase;}
+  .page-head h1{font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:28px; margin:8px 0 4px;}
+  .page-head p{color:var(--text-secondary); font-size:14px;}
+
+  .access-row{display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:22px;}
+  .mode-pill{font-family:'IBM Plex Mono',monospace; font-size:11.5px; padding:6px 13px; border-radius:20px; letter-spacing:0.03em; border:1px solid var(--border);}
+  .mode-pill.admin{background:var(--crimson-soft); color:#FCA5B7; border-color:rgba(225,29,72,0.3);}
+  .mode-pill.normal{background:var(--glass-bg); color:var(--text-secondary);}
+  .admin-email{font-family:'IBM Plex Mono',monospace; font-size:11px; color:var(--text-muted); margin-left:8px;}
+
+  button{
+    font-family:'Inter',sans-serif; cursor:pointer; border-radius:10px;
+    font-size:13.5px; font-weight:500; padding:9px 16px; border:1px solid var(--border);
+    background:var(--glass-bg); color:var(--text-primary); backdrop-filter:blur(10px); transition:background 0.15s;
+  }
+  button:hover{background:var(--glass-bg-strong);}
+  button:disabled{opacity:0.5; cursor:not-allowed;}
+  .btn-primary{background:var(--crimson); border-color:var(--crimson); color:#fff; font-weight:600;}
+  .btn-primary:hover{background:#C81440;}
+  .btn-accent{background:var(--gold); border-color:var(--gold); color:#221A02; font-weight:600;}
+  .btn-accent:hover{background:#F5C518;}
+  .btn-danger{border-color:rgba(225,29,72,0.35); color:#FCA5B7;}
+  .btn-danger:hover{background:var(--crimson-soft);}
+  .btn-small{padding:6px 11px; font-size:12px; border-radius:8px;}
+  .btn-google{display:inline-flex; align-items:center; gap:8px;}
+
+  .tabs{display:flex; flex-wrap:wrap; gap:8px; margin-bottom:22px;}
+  .tab{
+    background:var(--glass-bg); border:1px solid var(--glass-border); border-radius:12px;
+    padding:9px 14px; cursor:pointer; user-select:none; display:flex; align-items:center; gap:8px;
+    backdrop-filter:blur(10px); transition:border-color 0.15s, background 0.15s;
+  }
+  .tab:hover{border-color:rgba(255,255,255,0.25);}
+  .tab.active{background:var(--crimson-soft); border-color:rgba(225,29,72,0.4);}
+  .tab .letter{font-family:'Space Grotesk',sans-serif; font-weight:600; font-size:14.5px;}
+  .tab.active .letter{color:#FCA5B7;}
+  .tab .count{font-family:'IBM Plex Mono',monospace; font-size:10.5px; color:var(--text-muted); background:rgba(255,255,255,0.08); border-radius:20px; padding:2px 7px;}
+
+  .panel{background:var(--glass-bg); border:1px solid var(--glass-border); border-radius:18px; padding:22px 24px; backdrop-filter:blur(16px);}
+  .panel-head{display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:16px;}
+  .panel-head h2{font-family:'Space Grotesk',sans-serif; font-weight:600; font-size:19px; margin:0;}
+  .panel-head .count-note{font-family:'IBM Plex Mono',monospace; font-size:12px; color:var(--text-muted);}
+
+  input[type=text], input[type=tel], input[type=date]{
+    font-family:'Inter',sans-serif; padding:9px 12px; border:1px solid var(--border);
+    border-radius:10px; font-size:13.5px; background:var(--input-bg); color:var(--text-primary); outline:none;
+  }
+  input::placeholder{color:var(--text-muted);}
+  input:focus{border-color:var(--crimson);}
+  .search-row{display:flex; gap:10px; margin-bottom:16px; flex-wrap:wrap;}
+  .search-row input{flex:1; min-width:200px;}
+
+  table{width:100%; border-collapse:collapse; font-size:13.5px;}
+  thead th{
+    text-align:left; font-size:11.5px; font-weight:600; text-transform:uppercase; letter-spacing:0.04em;
+    color:var(--text-muted); border-bottom:1px solid var(--border); padding:0 10px 10px;
+  }
+  tbody td{padding:12px 10px; border-bottom:1px solid rgba(255,255,255,0.06); vertical-align:middle;}
+  tbody tr:hover{background:rgba(255,255,255,0.03);}
+  .name-cell{display:flex; align-items:center; gap:10px;}
+  .avatar{
+    width:28px; height:28px; border-radius:50%; background:var(--crimson-soft); color:#FCA5B7;
+    font-family:'Space Grotesk',sans-serif; font-weight:600; font-size:11.5px;
+    display:flex; align-items:center; justify-content:center; flex-shrink:0;
+  }
+  .mono{font-family:'IBM Plex Mono',monospace; font-size:12px; color:var(--text-secondary);
+    background:rgba(255,255,255,0.05); padding:3px 8px; border-radius:6px; white-space:nowrap;}
+  .locked{font-family:'IBM Plex Mono',monospace; font-size:12px; color:var(--text-muted); font-style:italic;}
+  .empty-row td{text-align:center; color:var(--text-muted); padding:30px 0; font-style:italic;}
+
+  .modal-overlay{
+    position:fixed; inset:0; background:rgba(2,3,6,0.7); display:flex;
+    align-items:center; justify-content:center; z-index:150; padding:20px;
+  }
+  .modal{
+    background:#0D111C; border:1px solid var(--glass-border); border-radius:20px; padding:26px 28px;
+    width:100%; max-width:440px; max-height:90vh; overflow-y:auto; backdrop-filter:blur(20px);
+  }
+  .modal h3{font-family:'Space Grotesk',sans-serif; font-weight:600; margin:0 0 4px; font-size:18px;}
+  .modal p.desc{font-size:13px; color:var(--text-secondary); margin:0 0 18px;}
+  .field{margin-bottom:14px;}
+  .field label{display:block; font-size:12.5px; font-weight:500; margin-bottom:5px; color:var(--text-secondary);}
+  .field input{width:100%;}
+  .modal-actions{display:flex; justify-content:flex-end; gap:10px; margin-top:20px;}
+  .error-text{color:#FCA5B7; font-size:12.5px; margin:8px 0 0;}
+
+  .note{margin-top:26px; color:var(--text-muted); font-size:11.5px; line-height:1.6; max-width:760px;}
+  .note strong{color:var(--text-secondary);}
+
+  .toast{
+    position:fixed; bottom:24px; left:50%; transform:translateX(-50%); z-index:200;
+    background:#0D111C; border:1px solid var(--glass-border); border-radius:12px; padding:12px 20px;
+    font-size:13px; color:var(--text-primary); box-shadow:0 8px 30px rgba(0,0,0,0.4);
+  }
+
+  @media (max-width:640px){
+    .app{padding:90px 18px 40px;}
+    .panel{padding:16px;}
+    table{font-size:12px;}
+    thead th:nth-child(2), tbody td:nth-child(2){display:none;}
+  }
+</style>
+</head>
+<body>
+
+<nav class="navbar">
+  <div class="nav-brand">
+    <div class="nav-logo">BC</div>
+    <div class="nav-brand-text">Bandaranayake College<span>Gampaha &middot; Science Section</span></div>
+  </div>
+  <div class="nav-links">
+    <a href="index.html">Home</a>
+    <a href="about.html">About</a>
+    <a href="directory.html" class="active">Student directory</a>
+  </div>
+  <button class="hamburger" id="hamburgerBtn" aria-label="Open menu"><span></span><span></span><span></span></button>
+</nav>
+<div class="mobile-menu" id="mobileMenu">
+  <a href="index.html">Home</a>
+  <a href="about.html">About</a>
+  <a href="directory.html" class="active">Student directory</a>
+</div>
+
+<div class="app">
+  <div class="page-head">
+    <span class="eyebrow">Records</span>
+    <h1>Student directory</h1>
+    <p>Classes 12-A through 12-L. Sign in with the authorised Google account to unlock admin mode.</p>
+  </div>
+
+  <div class="access-row">
+    <div style="display:flex; align-items:center;">
+      <span id="modePill" class="mode-pill normal">Normal access</span>
+      <span id="adminEmailNote" class="admin-email"></span>
+    </div>
+    <div id="accessControls"></div>
+  </div>
+
+  <div class="tabs" id="tabs"></div>
+  <div class="panel">
+    <div class="panel-head">
+      <h2 id="panelTitle">Class 12-A</h2>
+      <span class="count-note" id="countNote">0 students</span>
+    </div>
+    <div class="search-row">
+      <input type="text" id="searchBox" placeholder="Search by name or admission number">
+      <button id="addBtn" style="display:none;" class="btn-accent">+ Add student</button>
+    </div>
+    <div style="overflow-x:auto;">
+      <table>
+        <thead><tr id="tableHead"></tr></thead>
+        <tbody id="tableBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <p class="note"><strong>On security:</strong> this directory runs on Firebase. Admin access is gated by a real
+  Google sign-in check enforced by server-side Firestore rules, not just front-end code &mdash; only the
+  authorised Google account can read or write NIC, birthday, and phone number. Anyone else sees only name and
+  admission number.</p>
+</div>
+
+<div id="modalRoot"></div>
+<div id="toastRoot"></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+<script>
+  var hamburgerBtn = document.getElementById('hamburgerBtn');
+  var mobileMenu = document.getElementById('mobileMenu');
+  hamburgerBtn.addEventListener('click', function(){ mobileMenu.classList.toggle('open'); });
+
+  (function(){
+    var CLASSES = ['12-A','12-B','12-C','12-D','12-E','12-F','12-G','12-H','12-I','12-J','12-K','12-L'];
+    var ADMIN_EMAIL = 'thisara.harispriya005@gmail.com';
+
+    var firebaseConfig = {
+      apiKey: "AIzaSyBb2dKifgEkmGAalQbh6sQqE1txZmwVAmk",
+      authDomain: "bcg-science-directory.firebaseapp.com",
+      projectId: "bcg-science-directory",
+      storageBucket: "bcg-science-directory.firebasestorage.app",
+      messagingSenderId: "1043210974906",
+      appId: "1:1043210974906:web:5e8890c7ca7cc20c1c7483"
+    };
+    firebase.initializeApp(firebaseConfig);
+    var auth = firebase.auth();
+    var db = firebase.firestore();
+    var googleProvider = new firebase.auth.GoogleAuthProvider();
+
+    var state = {
+      activeClass: '12-A',
+      search: '',
+      currentUser: null,
+      isAdmin: false,
+      publicMap: {},   // id -> {fullName, admissionNumber, class}
+      privateMap: {}   // id -> {nic, birthday, phone}
+    };
+
+    var unsubPublic = null;
+    var unsubPrivate = null;
+
+    function showToast(msg){
+      var root = document.getElementById('toastRoot');
+      root.innerHTML = '<div class="toast">' + msg + '</div>';
+      setTimeout(function(){ root.innerHTML = ''; }, 3500);
+    }
+
+    function escapeHtml(s){
+      return String(s || '').replace(/[&<>"']/g, function(c){
+        return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+      });
+    }
+    function initials(name){
+      var parts = (name || '').trim().split(/\s+/);
+      var last = parts[parts.length-1] || '';
+      return (last.slice(0,2)).toUpperCase();
+    }
+
+    function listenPublic(){
+      if(unsubPublic) unsubPublic();
+      unsubPublic = db.collection('students_public').onSnapshot(function(snap){
+        var map = {};
+        snap.forEach(function(doc){ map[doc.id] = doc.data(); });
+        state.publicMap = map;
+        render();
+      }, function(err){
+        console.error(err);
+        showToast('Could not load student list.');
+      });
+    }
+
+    function listenPrivate(){
+      if(unsubPrivate) unsubPrivate();
+      unsubPrivate = db.collection('students_private').onSnapshot(function(snap){
+        var map = {};
+        snap.forEach(function(doc){ map[doc.id] = doc.data(); });
+        state.privateMap = map;
+        render();
+      }, function(err){
+        console.error(err);
+      });
+    }
+    function stopPrivate(){
+      if(unsubPrivate){ unsubPrivate(); unsubPrivate = null; }
+      state.privateMap = {};
+    }
+
+    auth.onAuthStateChanged(function(user){
+      state.currentUser = user;
+      if(user && user.email !== ADMIN_EMAIL){
+        showToast('That Google account is not authorised as admin.');
+        auth.signOut();
+        return;
+      }
+      state.isAdmin = !!(user && user.email === ADMIN_EMAIL);
+      if(state.isAdmin){ listenPrivate(); } else { stopPrivate(); }
+      render();
+    });
+
+    function renderAccessControls(){
+      var el = document.getElementById('accessControls');
+      var emailNote = document.getElementById('adminEmailNote');
+      if(state.isAdmin){
+        el.innerHTML = '<button id="logoutBtn">Sign out</button>';
+        emailNote.textContent = state.currentUser.email;
+        document.getElementById('logoutBtn').onclick = function(){ auth.signOut(); };
+      } else {
+        el.innerHTML = '<button id="googleBtn" class="btn-primary btn-google">Sign in with Google</button>';
+        emailNote.textContent = '';
+        document.getElementById('googleBtn').onclick = function(){
+          auth.signInWithPopup(googleProvider).catch(function(err){
+            console.error(err);
+            showToast('Sign-in failed. Please try again.');
+          });
+        };
+      }
+      var pill = document.getElementById('modePill');
+      pill.textContent = state.isAdmin ? 'Admin access' : 'Normal access';
+      pill.className = 'mode-pill ' + (state.isAdmin ? 'admin' : 'normal');
+    }
+
+    function renderTabs(){
+      var tabsEl = document.getElementById('tabs');
+      tabsEl.innerHTML = '';
+      CLASSES.forEach(function(c){
+        var count = Object.keys(state.publicMap).filter(function(id){ return state.publicMap[id].class === c; }).length;
+        var div = document.createElement('div');
+        div.className = 'tab' + (c === state.activeClass ? ' active' : '');
+        div.innerHTML = '<span class="letter">' + c + '</span><span class="count">' + count + '</span>';
+        div.onclick = function(){ state.activeClass = c; state.search=''; render(); };
+        tabsEl.appendChild(div);
+      });
+    }
+
+    function renderTable(){
+      document.getElementById('panelTitle').textContent = 'Class ' + state.activeClass;
+      var ids = Object.keys(state.publicMap).filter(function(id){ return state.publicMap[id].class === state.activeClass; });
+      var q = state.search.toLowerCase();
+      if(q){
+        ids = ids.filter(function(id){
+          var s = state.publicMap[id];
+          return (s.fullName||'').toLowerCase().indexOf(q) > -1 || (s.admissionNumber||'').toLowerCase().indexOf(q) > -1;
+        });
+      }
+      document.getElementById('countNote').textContent = ids.length + ' student' + (ids.length===1?'':'s') + (state.search ? ' (filtered)' : '');
+
+      var head = document.getElementById('tableHead');
+      var body = document.getElementById('tableBody');
+
+      if(state.isAdmin){
+        head.innerHTML = '<th>Full name</th><th>Admission no.</th><th>NIC number</th><th>Birthday</th><th>Phone</th><th></th>';
+      } else {
+        head.innerHTML = '<th>Full name</th><th>Admission no.</th>';
+      }
+
+      if(ids.length === 0){
+        body.innerHTML = '<tr class="empty-row"><td colspan="6">No students found' + (state.search ? ' for this search.' : ' in this class yet.') + '</td></tr>';
+        return;
+      }
+
+      body.innerHTML = ids.map(function(id){
+        var pub = state.publicMap[id];
+        var nameCell = '<div class="name-cell"><div class="avatar">' + initials(pub.fullName) + '</div>' + escapeHtml(pub.fullName) + '</div>';
+        if(state.isAdmin){
+          var priv = state.privateMap[id] || {};
+          var nicCell = priv.nic ? '<span class="mono">' + escapeHtml(priv.nic) + '</span>' : '<span class="locked">loading&hellip;</span>';
+          var bdayCell = priv.birthday ? '<span class="mono">' + escapeHtml(priv.birthday) + '</span>' : '<span class="locked">loading&hellip;</span>';
+          var phoneCell = priv.phone ? '<span class="mono">' + escapeHtml(priv.phone) + '</span>' : '<span class="locked">loading&hellip;</span>';
+          return '<tr><td>' + nameCell + '</td><td class="mono">' + escapeHtml(pub.admissionNumber) +
+            '</td><td>' + nicCell + '</td><td>' + bdayCell + '</td><td>' + phoneCell + '</td><td style="white-space:nowrap;">' +
+            '<button class="btn-small" onclick="__editStudent(\'' + id + '\')">Edit</button> ' +
+            '<button class="btn-small btn-danger" onclick="__deleteStudent(\'' + id + '\')">Delete</button></td></tr>';
+        } else {
+          return '<tr><td>' + nameCell + '</td><td class="mono">' + escapeHtml(pub.admissionNumber) + '</td></tr>';
+        }
+      }).join('');
+    }
+
+    function renderAddButton(){
+      var btn = document.getElementById('addBtn');
+      btn.style.display = state.isAdmin ? 'inline-block' : 'none';
+      btn.onclick = function(){ showStudentModal(null); };
+    }
+
+    function showStudentModal(studentId){
+      var pub = studentId ? state.publicMap[studentId] : null;
+      var priv = studentId ? (state.privateMap[studentId] || {}) : null;
+      var root = document.getElementById('modalRoot');
+      root.innerHTML =
+        '<div class="modal-overlay"><div class="modal">' +
+          '<h3>' + (studentId ? 'Edit student' : 'Add student') + '</h3>' +
+          '<p class="desc">Class ' + state.activeClass + '. All fields are required.</p>' +
+          '<div class="field"><label>Full name</label><input type="text" id="f_name" value="' + (pub ? escapeHtml(pub.fullName) : '') + '" placeholder="e.g. K. G. Sanduni Perera"></div>' +
+          '<div class="field"><label>Admission number</label><input type="text" id="f_adm" value="' + (pub ? escapeHtml(pub.admissionNumber) : '') + '" placeholder="e.g. 4021"></div>' +
+          '<div class="field"><label>NIC number</label><input type="text" id="f_nic" value="' + (priv ? escapeHtml(priv.nic) : '') + '" placeholder="e.g. 200512345678 or 021234567V"></div>' +
+          '<div class="field"><label>Birthday</label><input type="date" id="f_bday" value="' + (priv ? escapeHtml(priv.birthday) : '') + '"></div>' +
+          '<div class="field"><label>Phone number</label><input type="tel" id="f_phone" value="' + (priv ? escapeHtml(priv.phone) : '') + '" placeholder="e.g. 0771234567"></div>' +
+          '<p class="error-text" id="formError" style="display:none;"></p>' +
+          '<div class="modal-actions">' +
+            '<button id="cancelForm">Cancel</button>' +
+            '<button id="submitForm" class="btn-primary">' + (studentId ? 'Save changes' : 'Add student') + '</button>' +
+          '</div>' +
+        '</div></div>';
+
+      document.getElementById('cancelForm').onclick = function(){ root.innerHTML=''; };
+      document.getElementById('submitForm').onclick = async function(){
+        var name = document.getElementById('f_name').value.trim();
+        var adm = document.getElementById('f_adm').value.trim();
+        var nic = document.getElementById('f_nic').value.trim();
+        var bday = document.getElementById('f_bday').value;
+        var phone = document.getElementById('f_phone').value.trim();
+        var errEl = document.getElementById('formError');
+        var submitBtn = document.getElementById('submitForm');
+
+        if(!name || !adm || !nic || !bday || !phone){
+          errEl.textContent = 'Please fill in every field.'; errEl.style.display = 'block'; return;
+        }
+
+        submitBtn.disabled = true; submitBtn.textContent = 'Saving...';
+        try{
+          var id = studentId || db.collection('students_public').doc().id;
+          await db.collection('students_public').doc(id).set({
+            fullName: name, admissionNumber: adm, class: state.activeClass
+          });
+          await db.collection('students_private').doc(id).set({
+            nic: nic, birthday: bday, phone: phone
+          });
+          root.innerHTML = '';
+        }catch(e){
+          console.error(e);
+          errEl.textContent = 'Could not save: ' + e.message; errEl.style.display = 'block';
+          submitBtn.disabled = false; submitBtn.textContent = studentId ? 'Save changes' : 'Add student';
+        }
+      };
+    }
+
+    window.__editStudent = function(id){ showStudentModal(id); };
+    window.__deleteStudent = async function(id){
+      var pub = state.publicMap[id];
+      var root = document.getElementById('modalRoot');
+      root.innerHTML =
+        '<div class="modal-overlay"><div class="modal">' +
+          '<h3>Remove student</h3>' +
+          '<p class="desc">Remove ' + escapeHtml(pub ? pub.fullName : '') + ' from class ' + state.activeClass + '? This cannot be undone.</p>' +
+          '<div class="modal-actions">' +
+            '<button id="cancelDel">Cancel</button>' +
+            '<button id="confirmDel" class="btn-danger">Remove</button>' +
+          '</div>' +
+        '</div></div>';
+      document.getElementById('cancelDel').onclick = function(){ root.innerHTML=''; };
+      document.getElementById('confirmDel').onclick = async function(){
+        try{
+          await db.collection('students_public').doc(id).delete();
+          await db.collection('students_private').doc(id).delete();
+          root.innerHTML = '';
+        }catch(e){
+          console.error(e);
+          showToast('Could not delete: ' + e.message);
+        }
+      };
+    };
+
+    function render(){ renderAccessControls(); renderTabs(); renderTable(); renderAddButton(); }
+
+    document.getElementById('searchBox').addEventListener('input', function(e){
+      state.search = e.target.value; renderTable();
+    });
+
+    listenPublic();
+    render();
+  })();
+</script>
+</body>
+</html>
